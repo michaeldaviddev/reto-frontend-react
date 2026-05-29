@@ -1,0 +1,81 @@
+.stepper {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 0;
+    background-color: #edeffc;
+  }
+
+  .stepper__step {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 16px;
+  }
+
+  .stepper__step-badge {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .stepper__step-badge-img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .stepper__step-number {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+  }
+
+  .stepper__step-number--active {
+    color: #ffffff;
+  }
+
+  .stepper__step-number--inactive {
+    color: #7981b2;
+  }
+
+  .stepper__step-label {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+
+  .stepper__step-label--active {
+    font-weight: 700;
+    color: #141938;
+  }
+
+  .stepper__step-label--inactive {
+    font-weight: 400;
+    color: #7981b2;
+  }
+
+  .stepper__connector {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+  }
+
+  .stepper__connector-img {
+    width: 32px;
+    height: 2px;
+  }
+}
