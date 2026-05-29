@@ -11,7 +11,7 @@ export function Stepper({ currentStep }: StepperProps) {
         <div className="stepper__step-badge">
           <img
             src={
-              currentStep >= 1
+              currentStep == 1
                 ? '/assets/plans/stepper-active.svg'
                 : '/assets/plans/stepper-inactive.svg'
             }
@@ -19,13 +19,13 @@ export function Stepper({ currentStep }: StepperProps) {
             className="stepper__step-badge-img"
           />
           <span
-            className={`stepper__step-number stepper__step-number--${currentStep >= 1 ? 'active' : 'inactive'}`}
+            className={`stepper__step-number stepper__step-number--${currentStep == 1 ? 'active' : 'inactive'}`}
           >
             1
           </span>
         </div>
         <span
-          className={`stepper__step-label stepper__step-label--${currentStep >= 1 ? 'active' : 'inactive'}`}
+          className={`stepper__step-label stepper__step-label--${currentStep == 1 ? 'active' : 'inactive'}`}
         >
           Planes y coberturas
         </span>
@@ -41,7 +41,7 @@ export function Stepper({ currentStep }: StepperProps) {
         <div className="stepper__step-badge">
           <img
             src={
-              currentStep >= 2
+              currentStep == 2
                 ? '/assets/plans/stepper-active.svg'
                 : '/assets/plans/stepper-inactive.svg'
             }
@@ -49,13 +49,13 @@ export function Stepper({ currentStep }: StepperProps) {
             className="stepper__step-badge-img"
           />
           <span
-            className={`stepper__step-number stepper__step-number--${currentStep >= 2 ? 'active' : 'inactive'}`}
+            className={`stepper__step-number stepper__step-number--${currentStep == 2 ? 'active' : 'inactive'}`}
           >
             2
           </span>
         </div>
         <span
-          className={`stepper__step-label stepper__step-label--${currentStep >= 2 ? 'active' : 'inactive'}`}
+          className={`stepper__step-label stepper__step-label--${currentStep == 2 ? 'active' : 'inactive'}`}
         >
           Resumen
         </span>
