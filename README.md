@@ -1,75 +1,82 @@
-# React + TypeScript + Vite
+# Reto Frontend React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web de cotización de seguros con 3 pantallas: formulario de datos, selección de plan y resumen.
 
-Currently, two official plugins are available:
+**URL desplegada:** [https://reto-frontend-react.vercel.app/](https://reto-frontend-react.vercel.app/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
 
-## React Compiler
+- **Framework:** React 19 con Vite 8
+- **Lenguaje:** TypeScript (strict mode, sin `any`)
+- **Routing:** React Router v7 (lazy loading)
+- **Estado global:** Context API + hooks
+- **Estilos:** SCSS con metodología BEM + TailwindCSS v4
+- **Peticiones HTTP:** Axios
+- **Testing:** Vitest + React Testing Library
+- **Compilador:** React Compiler (auto-memoización)
+- **Despliegue:** Vercel
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Arquitectura
 
-Note: This will impact Vite dev & build performances.
+El proyecto sigue los principios de **Bulletproof React** (feature-based architecture):
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+├── app/               # App shell (router, provider)
+├── components/        # Componentes compartidos
+├── config/            # Configuración
+├── features/          # Módulos por funcionalidad
+│   ├── home/          # Home: formulario de datos
+│   ├── plans/         # Planes: selector de plan
+│   └── summary/       # Resumen: datos y plan seleccionado
+├── lib/               # Utilidades
+├── stores/            # Estado global
+├── styles/            # Design tokens globales
+├── testing/           # Configuración de tests
+└── types/             # Tipos compartidos
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Cada feature contiene su propia carpeta `api/`, `components/`, `types/` y `assets/`, manteniendo todo cohesionado y escalable.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Instalación
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
 ```
+
+## Ejecución en desarrollo
+
+```bash
+pnpm dev
+```
+
+## Build de producción
+
+```bash
+pnpm build
+```
+
+## Preview del build
+
+```bash
+pnpm preview
+```
+
+## Ejecutar tests
+
+```bash
+pnpm test          # una sola ejecución
+pnpm test:watch    # modo watch
+```
+
+## Linter
+
+```bash
+pnpm lint
+```
+
+## Flujo de la aplicación
+
+1. **Home** `/` — Ingreso de datos personales (tipo documento, número, teléfono, checkboxes)
+2. **Planes** `/plans` — Selección de beneficiario y plan de salud
+3. **Resumen** `/summary` — Resumen de datos y plan seleccionado
