@@ -1,3 +1,6 @@
+import stepperActiveUrl from '../assets/plans/stepper-active.svg'
+import stepperInactiveUrl from '../assets/plans/stepper-inactive.svg'
+import stepperLineUrl from '../assets/plans/stepper-line.svg'
 import './Stepper.scss'
 
 type StepperProps = {
@@ -12,8 +15,8 @@ export function Stepper({ currentStep }: StepperProps) {
           <img
             src={
               currentStep == 1
-                ? '/assets/plans/stepper-active.svg'
-                : '/assets/plans/stepper-inactive.svg'
+                ? stepperActiveUrl
+                : stepperInactiveUrl
             }
             alt=""
             className="stepper__step-badge-img"
@@ -32,7 +35,7 @@ export function Stepper({ currentStep }: StepperProps) {
       </div>
       <div className="stepper__connector" aria-hidden>
         <img
-          src="/assets/plans/stepper-line.svg"
+          src={stepperLineUrl}
           alt=""
           className="stepper__connector-img"
         />
@@ -42,8 +45,8 @@ export function Stepper({ currentStep }: StepperProps) {
           <img
             src={
               currentStep == 2
-                ? '/assets/plans/stepper-active.svg'
-                : '/assets/plans/stepper-inactive.svg'
+                ? stepperActiveUrl
+                : stepperInactiveUrl
             }
             alt=""
             className="stepper__step-badge-img"

@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import logoUrl from '../assets/home/logo.svg'
+import phoneIconUrl from '../assets/phone-icon.svg'
 import './Header.scss'
 
 export function Header() {
@@ -6,7 +8,7 @@ export function Header() {
     <header className="header">
       <Link to="/" className="header__logo-link" aria-label="RIMAC - Inicio">
         <img
-          src="/assets/home/logo.svg"
+          src={logoUrl}
           alt="RIMAC"
           className="header__logo"
           width={65}
@@ -20,7 +22,7 @@ export function Header() {
           className="flex justify-between text-nowrap items-center gap-2 no-underline text-inherit"
         >
           <img
-            src="/assets/phone-icon.svg"
+            src={phoneIconUrl}
             alt=""
           />
           <span className="header__phone-number">(01) 411 6001</span>

@@ -1,10 +1,20 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router'
 import axios from 'axios'
-import { Header } from '../components/Header'
-import { Stepper } from '../components/Stepper'
-import { BackLink } from '../components/BackLink'
-import { useFormContext } from '../context/FormContext'
+import protectionIconUrl from '../../assets/plans/icon-protection-person.svg'
+import addUserIconUrl from '../../assets/plans/icon-add-user-plus.svg'
+import hospitalIconUrl from '../../assets/plans/icon-hospital.svg'
+import homeIconUrl from '../../assets/plans/icon-home.svg'
+import radioCheckedUrl from '../../assets/plans/radio-checked.svg'
+import radioDefaultUrl from '../../assets/plans/radio-default.svg'
+import btnBackUrl from '../../assets/plans/btn-back.svg'
+import carouselLeftUrl from '../../assets/plans/chevron-carousel-left.svg'
+import carouselRightUrl from '../../assets/plans/chevron-carousel-right.svg'
+import { Header } from '../../components/Header'
+import { Stepper } from '../../components/Stepper'
+import { BackLink } from '../../components/BackLink'
+import { useFormContext } from '../../context/FormContext'
+import { formatPrice, calculateAge } from '../../lib/utils'
 import './Plans.scss'
 
 const PLANS_API = 'https://rimac-front-end-challenge.netlify.app/api/plans.json'
@@ -46,43 +56,26 @@ const BENEFICIARY_OPTIONS: {
     title: 'Para mí',
     description:
       'Cotiza tu seguro de salud y agrega familiares si así lo deseas.',
-    icon: '/assets/plans/icon-protection-person.svg',
+    icon: protectionIconUrl,
   },
   {
     id: 'other',
     title: 'Para alguien más',
     description:
       'Realiza una cotización para uno de tus familiares o cualquier persona.',
-    icon: '/assets/plans/icon-add-user-plus.svg',
+    icon: addUserIconUrl,
   },
 ]
 
 function getPlanIcon(name: string): string {
-  if (name === 'Plan en Casa y Clínica') return '/assets/plans/icon-hospital.svg'
-  return '/assets/plans/icon-home.svg'
-}
-
-function calculateAge(birthDay: string): number {
-  const [day, month, year] = birthDay.split('-').map(Number)
-  const birth = new Date(year, month - 1, day)
-  const today = new Date()
-  let age = today.getFullYear() - birth.getFullYear()
-  const monthDiff = today.getMonth() - birth.getMonth()
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-    age--
-  }
-  return age
-}
-
-function formatPrice(price: number): string {
-  const formatted = price % 1 === 0 ? `$${price}` : `$${price.toFixed(2)}`
-  return `${formatted} al mes`
+  if (name === 'Plan en Casa y Clínica') return hospitalIconUrl
+  return homeIconUrl
 }
 
 function RadioIndicator({ checked }: { checked: boolean }) {
   return (
     <img
-      src={checked ? '/assets/plans/radio-checked.svg' : '/assets/plans/radio-default.svg'}
+      src={checked ? radioCheckedUrl : radioDefaultUrl}
       alt=""
       className="plans__radio"
       aria-hidden
@@ -248,7 +241,7 @@ export function Component() {
             aria-label="Volver al paso anterior"
           >
             <img
-              src="/assets/plans/btn-back.svg"
+              src={btnBackUrl}
               alt=""
               className="plans__back-btn-icon"
             />
@@ -266,7 +259,7 @@ export function Component() {
 
       <Stepper currentStep={1} />
 
-      <BackLink to="/" />
+      <BackLink to="/" className="plans__back-link" />
 
       <main className="plans__main">
         <section className="plans__intro" aria-labelledby="plans-title">
@@ -349,7 +342,7 @@ export function Component() {
                     >
                       <span className="plans__pagination-btn-inner">
                         <img
-                          src="/assets/plans/chevron-carousel-left.svg"
+                          src={carouselLeftUrl}
                           alt=""
                           className="plans__pagination-btn-icon"
                         />
@@ -367,7 +360,7 @@ export function Component() {
                     >
                       <span className="plans__pagination-btn-inner">
                         <img
-                          src="/assets/plans/chevron-carousel-right.svg"
+                          src={carouselRightUrl}
                           alt=""
                           className="plans__pagination-btn-icon"
                         />

@@ -121,6 +121,10 @@
   color: var(--summary-color-text);
 }
 
+.summary__back-link {
+  padding: 64px 216px 0;
+}
+
 @media (min-width: 1024px) {
   .summary__main {
     max-width: 1360px;
@@ -144,11 +148,5 @@
     max-width: 928px;
     margin: 0;
     padding: 24px 32px;
-  }
-}
-
-.summary {
-  .back-link {
-    padding: 64px 216px 0;
   }
 }

@@ -224,7 +224,7 @@
 
   &:checked {
     background-color: var(--home-color-text-muted);
-    background-image: url('/assets/home/check.svg');
+    background-image: var(--check-url);
     background-repeat: no-repeat;
     background-position: center;
     background-size: 12px 12px;

@@ -230,8 +230,6 @@
   display: flex;
   align-items: stretch;
   gap: 16px;
-  // width: 100%;
-  // overflow: hidden;
 }
 
 .plans__carousel-fade {
@@ -468,6 +466,10 @@
   color: #ff1c44;
 }
 
+.plans__back-link {
+  padding: 24px 120px 0;
+}
+
 // Desktop
 @media (min-width: 1024px) {
   .plans__stepper-mobile {
@@ -537,15 +539,9 @@
   .plans__plan-badge {
     top: 40px;
   }
-  
+
   .plans__plan-name {
     margin-bottom: 24px;
   }
 
-}
-
-.plans {
-  .back-link {
-    padding: 24px 120px 0;
-  }
 }

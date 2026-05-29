@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import axios from 'axios'
-import { Header } from '../components/Header'
-import { useFormContext } from '../context/FormContext'
+import heroUrl from '../../assets/home/hero.jpg'
+import chevronUrl from '../../assets/home/chevron.svg'
+import checkUrl from '../../assets/home/check.svg'
+import { Header } from '../../components/Header'
+import { useFormContext } from '../../context/FormContext'
 import './Home.scss'
 
 const DOCUMENT_TYPES = ['DNI', 'CE', 'PAS'] as const
@@ -107,7 +110,7 @@ export function Component() {
           aria-hidden
         >
           <img
-            src="/assets/home/hero.jpg"
+            src={heroUrl}
             alt=""
             className="home__hero-image"
           />
@@ -127,7 +130,7 @@ export function Component() {
             </div>
             <div className="home__hero-image-wrap home__hero-image-wrap--mobile">
               <img
-                src="/assets/home/hero.jpg"
+                src={heroUrl}
                 alt="Familia sonriendo"
                 className="home__hero-image"
               />
@@ -141,7 +144,7 @@ export function Component() {
             asesoría, 100% online.
           </p>
 
-          <form className="home__form" onSubmit={handleSubmit} noValidate>
+          <form className="home__form" onSubmit={handleSubmit} noValidate style={{ '--check-url': `url("${checkUrl}")` } as React.CSSProperties}>
             <div className="home__field">
               <label className="home__label" htmlFor="document-type">
                 Documento
@@ -163,7 +166,7 @@ export function Component() {
                     ))}
                   </select>
                   <img
-                    src="/assets/home/chevron.svg"
+                    src={chevronUrl}
                     alt=""
                     className="home__select-chevron"
                     aria-hidden

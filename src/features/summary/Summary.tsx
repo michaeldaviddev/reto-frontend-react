@@ -1,15 +1,12 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { Header } from '../components/Header'
-import { Stepper } from '../components/Stepper'
-import { BackLink } from '../components/BackLink'
-import { useFormContext } from '../context/FormContext'
+import iconFamilyUrl from '../../assets/summary/icon-family.svg'
+import { Header } from '../../components/Header'
+import { Stepper } from '../../components/Stepper'
+import { BackLink } from '../../components/BackLink'
+import { useFormContext } from '../../context/FormContext'
+import { formatPrice } from '../../lib/utils'
 import './Summary.scss'
-
-function formatPrice(price: number): string {
-  const formatted = price % 1 === 0 ? `$${price}` : `$${price.toFixed(2)}`
-  return `${formatted} al mes`
-}
 
 function DetailGroup({
   title,
@@ -52,7 +49,7 @@ export function Component() {
 
       <Stepper currentStep={2} />
 
-      <BackLink to="/plans" />
+      <BackLink to="/plans" className="summary__back-link" />
 
       <main className="summary__main">
         <div className="summary__content">
@@ -63,7 +60,7 @@ export function Component() {
               <p className="summary__card-label">Precios calculados para:</p>
               <div className="summary__card-person">
                 <img
-                  src="/assets/summary/icon-family.svg"
+                  src={iconFamilyUrl}
                   alt=""
                   className="summary__card-person-icon"
                   aria-hidden
