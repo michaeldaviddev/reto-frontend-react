@@ -146,6 +146,10 @@
   color: var(--home-color-text);
   cursor: pointer;
 
+  &--error {
+    border-color: #ff1c44;
+  }
+
   &:focus-visible {
     outline: none;
   }
@@ -291,6 +295,28 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+}
+
+.home__input--error {
+  border-color: #ff1c44;
+}
+
+.home__field-error {
+  font-size: 12px;
+  line-height: 16px;
+  color: #ff1c44;
+  margin: 2px 0 0;
+}
+
+.home__checkbox-row--error .home__checkbox-label {
+  color: #ff1c44;
+}
+
+.home__loading {
+  text-align: center;
+  padding: 8px;
+  font-size: 14px;
+  color: var(--home-color-text-muted);
 }
 
 @media (min-width: 1024px) {
