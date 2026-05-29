@@ -47,7 +47,7 @@ function buildPlans(
 ): Plan[] {
   return apiPlans
     .filter((p) => userAge <= p.age)
-    .map((p, i) => {
+    .map((p) => {
       const isDiscounted = beneficiary === 'other'
       return {
         id: p.name.replace(/\s+/g, '-').toLowerCase(),

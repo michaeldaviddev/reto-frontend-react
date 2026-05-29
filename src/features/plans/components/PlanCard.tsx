@@ -6,7 +6,7 @@ type PlanCardProps = {
   onSelect: () => void
 }
 
-export function PlanCard({ plan, onSelect }: PlanCardProps) {
+export function PlanCard({ plan, onSelect }: Readonly<PlanCardProps>) {
   return (
     <article
       className="plans__plan-card"

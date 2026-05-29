@@ -37,10 +37,10 @@ export function Component() {
   const { setUserData, setFormData } = useQuoteContext()
 
   const [documentType, setDocumentType] = useState<DocumentType>('DNI')
-  const [documentNumber, setDocumentNumber] = useState('87654321')
-  const [phone, setPhone] = useState('987654321')
-  const [privacyAccepted, setPrivacyAccepted] = useState(true)
-  const [commercialAccepted, setCommercialAccepted] = useState(true)
+  const [documentNumber, setDocumentNumber] = useState('')
+  const [phone, setPhone] = useState('')
+  const [privacyAccepted, setPrivacyAccepted] = useState(false)
+  const [commercialAccepted, setCommercialAccepted] = useState(false)
   const [errors, setErrors] = useState<HomeErrors>({})
 
   useEffect(() => {
@@ -55,7 +55,9 @@ export function Component() {
     return () => { cancelled = true }
   }, [setUserData])
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const formStyle = { '--check-url': `url("${checkUrl}")` } as React.CSSProperties
+
+  function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
     const values: HomeFormValues = {
       documentType, documentNumber, phone, privacyAccepted, commercialAccepted,
@@ -113,7 +115,7 @@ export function Component() {
             asesoría, 100% online.
           </p>
 
-          <form className="home__form" onSubmit={handleSubmit} noValidate style={{ '--check-url': `url("${checkUrl}")` } as React.CSSProperties}>
+          <form className="home__form" onSubmit={handleSubmit} noValidate style={formStyle}>
             <div className="home__field">
               <label className="home__label" htmlFor="document-type">
                 Documento
@@ -147,7 +149,7 @@ export function Component() {
                   type="text"
                   inputMode="numeric"
                   autoComplete="off"
-                  placeholder="87654321"
+                  placeholder=""
                   value={documentNumber}
                   onChange={(e) => setDocumentNumber(e.target.value)}
                   aria-label="Número de documento"
@@ -172,7 +174,7 @@ export function Component() {
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                placeholder="987654321"
+                placeholder=""
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 aria-invalid={!!errors.phone}
