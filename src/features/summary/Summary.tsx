@@ -1,35 +1,17 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import iconFamilyUrl from '../../assets/summary/icon-family.svg'
+import iconFamilyUrl from './assets/icon-family.svg'
 import { Header } from '../../components/Header'
 import { Stepper } from '../../components/Stepper'
 import { BackLink } from '../../components/BackLink'
-import { useFormContext } from '../../context/FormContext'
+import { useQuoteContext } from '../../stores/QuoteContext'
 import { formatPrice } from '../../lib/utils'
+import { DetailGroup } from './components/DetailGroup'
 import './Summary.scss'
-
-function DetailGroup({
-  title,
-  lines,
-}: {
-  title: string
-  lines: string[]
-}) {
-  return (
-    <div className="summary__detail-group">
-      <h3 className="summary__detail-title">{title}</h3>
-      {lines.map((line) => (
-        <p key={line} className="summary__detail-text">
-          {line}
-        </p>
-      ))}
-    </div>
-  )
-}
 
 export function Component() {
   const navigate = useNavigate()
-  const { userData, formData, selectedPlan } = useFormContext()
+  const { userData, formData, selectedPlan } = useQuoteContext()
 
   useEffect(() => {
     if (!selectedPlan) {

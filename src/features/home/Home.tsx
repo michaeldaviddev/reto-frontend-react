@@ -1,18 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import axios from 'axios'
-import heroUrl from '../../assets/home/hero.jpg'
-import chevronUrl from '../../assets/home/chevron.svg'
-import checkUrl from '../../assets/home/check.svg'
+import heroUrl from './assets/hero.jpg'
+import chevronUrl from './assets/chevron.svg'
+import checkUrl from './assets/check.svg'
 import { Header } from '../../components/Header'
-import { useFormContext } from '../../context/FormContext'
+import { useQuoteContext } from '../../stores/QuoteContext'
+import { fetchUserData } from './api/user'
+import { DOCUMENT_TYPES, type DocumentType, type HomeErrors } from './types'
 import './Home.scss'
-
-const DOCUMENT_TYPES = ['DNI', 'CE', 'PAS'] as const
-
-type DocumentType = (typeof DOCUMENT_TYPES)[number]
-
-type Errors = Partial<Record<keyof ReturnType<typeof getFormValues>, string>>
 
 function getFormValues(
   documentType: DocumentType,
@@ -24,8 +19,8 @@ function getFormValues(
   return { documentType, documentNumber, phone, privacyAccepted, commercialAccepted }
 }
 
-function validate(values: ReturnType<typeof getFormValues>): Errors {
-  const errors: Errors = {}
+function validate(values: ReturnType<typeof getFormValues>): HomeErrors {
+  const errors: HomeErrors = {}
 
   if (!values.documentNumber.trim()) {
     errors.documentNumber = 'Este campo es obligatorio'
@@ -48,33 +43,25 @@ function validate(values: ReturnType<typeof getFormValues>): Errors {
 
 export function Component() {
   const navigate = useNavigate()
-  const { setUserData, setFormData } = useFormContext()
+  const { setUserData, setFormData } = useQuoteContext()
 
   const [documentType, setDocumentType] = useState<DocumentType>('DNI')
   const [documentNumber, setDocumentNumber] = useState('87654321')
   const [phone, setPhone] = useState('987654321')
   const [privacyAccepted, setPrivacyAccepted] = useState(true)
   const [commercialAccepted, setCommercialAccepted] = useState(true)
-  const [errors, setErrors] = useState<Errors>({})
+  const [errors, setErrors] = useState<HomeErrors>({})
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    async function fetchUser() {
-      try {
-        const { data } = await axios.get(
-          'https://rimac-front-end-challenge.netlify.app/api/user.json',
-        )
-        if (!cancelled) {
-          setUserData(data)
-        }
-      } catch {
-        if (!cancelled) {
-          setUserData({ name: 'Rocío', lastName: '', birthDay: '' })
-        }
+    async function loadUser() {
+      const data = await fetchUserData()
+      if (!cancelled) {
+        setUserData(data)
       }
     }
-    fetchUser()
+    loadUser()
     return () => { cancelled = true }
   }, [setUserData])
 

@@ -1,49 +1,22 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router'
-import axios from 'axios'
-import protectionIconUrl from '../../assets/plans/icon-protection-person.svg'
-import addUserIconUrl from '../../assets/plans/icon-add-user-plus.svg'
-import hospitalIconUrl from '../../assets/plans/icon-hospital.svg'
-import homeIconUrl from '../../assets/plans/icon-home.svg'
-import radioCheckedUrl from '../../assets/plans/radio-checked.svg'
-import radioDefaultUrl from '../../assets/plans/radio-default.svg'
-import btnBackUrl from '../../assets/plans/btn-back.svg'
-import carouselLeftUrl from '../../assets/plans/chevron-carousel-left.svg'
-import carouselRightUrl from '../../assets/plans/chevron-carousel-right.svg'
+import protectionIconUrl from './assets/icon-protection-person.svg'
+import addUserIconUrl from './assets/icon-add-user-plus.svg'
+import hospitalIconUrl from './assets/icon-hospital.svg'
+import homeIconUrl from './assets/icon-home.svg'
+import btnBackUrl from './assets/btn-back.svg'
+import carouselLeftUrl from './assets/chevron-carousel-left.svg'
+import carouselRightUrl from './assets/chevron-carousel-right.svg'
 import { Header } from '../../components/Header'
 import { Stepper } from '../../components/Stepper'
 import { BackLink } from '../../components/BackLink'
-import { useFormContext } from '../../context/FormContext'
-import { formatPrice, calculateAge } from '../../lib/utils'
+import { useQuoteContext } from '../../stores/QuoteContext'
+import { calculateAge } from '../../lib/utils'
+import { fetchPlans, type ApiPlan } from './api/plans'
+import { RadioIndicator } from './components/RadioIndicator'
+import { PlanCard } from './components/PlanCard'
+import type { Plan, BeneficiaryType } from './types/plan'
 import './Plans.scss'
-
-const PLANS_API = 'https://rimac-front-end-challenge.netlify.app/api/plans.json'
-
-type BeneficiaryType = 'self' | 'other'
-
-type ApiPlan = {
-  name: string
-  price: number
-  description: string[]
-  age: number
-}
-
-type PlanFeature = {
-  bold: string
-  regular: string
-}
-
-type Plan = {
-  id: string
-  name: string
-  originalPrice: number
-  price: number
-  discount: boolean
-  recommended: boolean
-  icon: string
-  features: PlanFeature[]
-  age: number
-}
 
 const BENEFICIARY_OPTIONS: {
   id: BeneficiaryType
@@ -72,114 +45,12 @@ function getPlanIcon(name: string): string {
   return homeIconUrl
 }
 
-function RadioIndicator({ checked }: { checked: boolean }) {
-  return (
-    <img
-      src={checked ? radioCheckedUrl : radioDefaultUrl}
-      alt=""
-      className="plans__radio"
-      aria-hidden
-    />
-  )
-}
-
-function PlanCard({
-  plan,
-  onSelect,
-}: {
-  plan: Plan
-  onSelect: () => void
-}) {
-  return (
-    <article
-      className={`plans__plan-card${plan.recommended ? ' plans__plan-card--recommended' : ''}`}
-    >
-      {plan.recommended && (
-        <span className="plans__plan-badge">Plan recomendado</span>
-      )}
-
-      <div className="plans__plan-header">
-        <div className="plans__plan-header-text">
-          <h3
-            className={`plans__plan-name${plan.recommended ? '' : ' plans__plan-name--compact'}`}
-          >
-            {plan.name}
-          </h3>
-          <p className="plans__plan-cost-label">Costo del plan</p>
-          <p className="plans__plan-price">
-            {plan.discount && (
-              <span className="plans__plan-price--original">
-                {formatPrice(plan.originalPrice)}
-              </span>
-            )}
-            <span>{formatPrice(plan.price)}</span>
-          </p>
-        </div>
-        <img
-          src={plan.icon}
-          alt=""
-          className="plans__plan-icon"
-          aria-hidden
-        />
-      </div>
-
-      <hr className="plans__plan-divider" />
-
-      <ul className="plans__plan-features">
-        {plan.features.map((feature) => (
-          <li key={feature.regular} className="plans__plan-feature">
-            <span>
-              {feature.bold && <strong>{feature.bold}</strong>}
-              {feature.regular}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      <button type="button" className="plans__plan-cta" onClick={onSelect}>
-        Seleccionar plan
-      </button>
-    </article>
-  )
-}
-
-export function Component() {
-  const navigate = useNavigate()
-  const { userData, beneficiary, setBeneficiary, setSelectedPlan } = useFormContext()
-
-  const [apiPlans, setApiPlans] = useState<ApiPlan[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-  const [planIndex, setPlanIndex] = useState(0)
-
-  useEffect(() => {
-    if (!userData) {
-      navigate('/', { replace: true })
-    }
-  }, [userData, navigate])
-
-  useEffect(() => {
-    let cancelled = false
-    async function fetchPlans() {
-      try {
-        const { data } = await axios.get<{ list: ApiPlan[] }>(PLANS_API)
-        if (!cancelled) {
-          setApiPlans(data.list)
-          setError(false)
-        }
-      } catch {
-        if (!cancelled) setError(true)
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-    fetchPlans()
-    return () => { cancelled = true }
-  }, [])
-
-  const userAge = userData ? calculateAge(userData.birthDay) : 0
-
-  const filteredPlans: Plan[] = apiPlans
+function buildPlans(
+  apiPlans: ApiPlan[],
+  userAge: number,
+  beneficiary: BeneficiaryType | null,
+): Plan[] {
+  return apiPlans
     .filter((p) => userAge <= p.age)
     .map((p) => {
       const isDiscounted = beneficiary === 'other'
@@ -204,22 +75,60 @@ export function Component() {
       ...p,
       recommended: arr.length > 0 && i === 0,
     }))
+}
 
+export function Component() {
+  const navigate = useNavigate()
+  const { userData, beneficiary, setBeneficiary, setSelectedPlan } = useQuoteContext()
+
+  const [apiPlans, setApiPlans] = useState<ApiPlan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const [planIndex, setPlanIndex] = useState(0)
+
+  useEffect(() => {
+    if (!userData) {
+      navigate('/', { replace: true })
+    }
+  }, [userData, navigate])
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadPlans() {
+      try {
+        const list = await fetchPlans()
+        if (!cancelled) {
+          setApiPlans(list)
+          setError(false)
+        }
+      } catch {
+        if (!cancelled) setError(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    loadPlans()
+    return () => { cancelled = true }
+  }, [])
+
+  const userAge = userData ? calculateAge(userData.birthDay) : 0
+  const filteredPlans = buildPlans(apiPlans, userAge, beneficiary)
   const totalPlans = filteredPlans.length
   const currentPlan = filteredPlans[planIndex]
 
-  useEffect(() => {
+  function handleBeneficiarySelect(value: BeneficiaryType) {
+    setBeneficiary(value)
     setPlanIndex(0)
-  }, [beneficiary, filteredPlans.length])
+  }
 
-  function handleSelectPlan(plan: Plan) {
+  const handleSelectPlan = useCallback((plan: Plan) => {
     setSelectedPlan({
       name: plan.name,
       price: plan.price,
       originalPrice: plan.discount ? plan.originalPrice : undefined,
     })
     navigate('/summary')
-  }
+  }, [setSelectedPlan, navigate])
 
   function goToPrevPlan() {
     setPlanIndex((index) => Math.max(0, index - 1))
@@ -279,7 +188,7 @@ export function Component() {
                 key={option.id}
                 type="button"
                 className={`plans__beneficiary-card${selected ? ' plans__beneficiary-card--selected' : ''}`}
-                onClick={() => setBeneficiary(option.id)}
+                onClick={() => handleBeneficiarySelect(option.id)}
                 aria-pressed={selected}
               >
                 <RadioIndicator checked={selected} />

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import logoUrl from '../assets/home/logo.svg'
+import logoUrl from '../assets/logo.svg'
 import phoneIconUrl from '../assets/phone-icon.svg'
 import './Header.scss'
 

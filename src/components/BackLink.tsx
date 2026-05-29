@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import chevronLeftUrl from '../assets/plans/chevron-left.svg'
+import chevronLeftUrl from '../assets/chevron-left.svg'
 import './BackLink.scss'
 
 type BackLinkProps = {

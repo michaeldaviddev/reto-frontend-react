@@ -1,6 +1,6 @@
-import stepperActiveUrl from '../assets/plans/stepper-active.svg'
-import stepperInactiveUrl from '../assets/plans/stepper-inactive.svg'
-import stepperLineUrl from '../assets/plans/stepper-line.svg'
+import stepperActiveUrl from '../assets/stepper-active.svg'
+import stepperInactiveUrl from '../assets/stepper-inactive.svg'
+import stepperLineUrl from '../assets/stepper-line.svg'
 import './Stepper.scss'
 
 type StepperProps = {
