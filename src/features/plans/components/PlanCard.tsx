@@ -1,4 +1,4 @@
-import type { Plan } from '../types/plan'
+import type { Plan } from '../types'
 import { formatPrice } from '../../../lib/utils'
 
 type PlanCardProps = {
@@ -9,7 +9,7 @@ type PlanCardProps = {
 export function PlanCard({ plan, onSelect }: PlanCardProps) {
   return (
     <article
-      className={`plans__plan-card${plan.recommended ? ' plans__plan-card--recommended' : ''}`}
+      className="plans__plan-card"
     >
       {plan.recommended && (
         <span className="plans__plan-badge">Plan recomendado</span>

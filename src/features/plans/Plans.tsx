@@ -15,7 +15,7 @@ import { calculateAge } from '../../lib/utils'
 import { fetchPlans, type ApiPlan } from './api/plans'
 import { RadioIndicator } from './components/RadioIndicator'
 import { PlanCard } from './components/PlanCard'
-import type { Plan, BeneficiaryType } from './types/plan'
+import type { Plan, BeneficiaryType } from './types'
 import './Plans.scss'
 
 const BENEFICIARY_OPTIONS: {
@@ -40,11 +40,6 @@ const BENEFICIARY_OPTIONS: {
   },
 ]
 
-function getPlanIcon(name: string): string {
-  if (name === 'Plan en Casa y Clínica') return hospitalIconUrl
-  return homeIconUrl
-}
-
 function buildPlans(
   apiPlans: ApiPlan[],
   userAge: number,
@@ -52,17 +47,16 @@ function buildPlans(
 ): Plan[] {
   return apiPlans
     .filter((p) => userAge <= p.age)
-    .map((p) => {
+    .map((p, i) => {
       const isDiscounted = beneficiary === 'other'
-      const discountedPrice = isDiscounted ? Math.round(p.price * 95) / 100 : p.price
       return {
         id: p.name.replace(/\s+/g, '-').toLowerCase(),
         name: p.name.trim(),
         originalPrice: p.price,
-        price: discountedPrice,
+        price: isDiscounted ? Math.round(p.price * 95) / 100 : p.price,
         discount: isDiscounted,
-        recommended: false,
-        icon: getPlanIcon(p.name),
+        recommended: p.name === 'Plan en Casa y Clínica',
+        icon: p.name === 'Plan en Casa y Clínica' ? hospitalIconUrl : homeIconUrl,
         features: p.description.map((desc) => ({
           bold: '',
           regular: desc,
@@ -70,11 +64,6 @@ function buildPlans(
         age: p.age,
       }
     })
-    .sort((a, b) => b.originalPrice - a.originalPrice)
-    .map((p, i, arr) => ({
-      ...p,
-      recommended: arr.length > 0 && i === 0,
-    }))
 }
 
 export function Component() {
@@ -114,12 +103,6 @@ export function Component() {
   const userAge = userData ? calculateAge(userData.birthDay) : 0
   const filteredPlans = buildPlans(apiPlans, userAge, beneficiary)
   const totalPlans = filteredPlans.length
-  const currentPlan = filteredPlans[planIndex]
-
-  function handleBeneficiarySelect(value: BeneficiaryType) {
-    setBeneficiary(value)
-    setPlanIndex(0)
-  }
 
   const handleSelectPlan = useCallback((plan: Plan) => {
     setSelectedPlan({
@@ -129,14 +112,6 @@ export function Component() {
     })
     navigate('/summary')
   }, [setSelectedPlan, navigate])
-
-  function goToPrevPlan() {
-    setPlanIndex((index) => Math.max(0, index - 1))
-  }
-
-  function goToNextPlan() {
-    setPlanIndex((index) => Math.min(totalPlans - 1, index + 1))
-  }
 
   return (
     <div className="plans w-full">
@@ -188,7 +163,10 @@ export function Component() {
                 key={option.id}
                 type="button"
                 className={`plans__beneficiary-card${selected ? ' plans__beneficiary-card--selected' : ''}`}
-                onClick={() => handleBeneficiarySelect(option.id)}
+                onClick={() => {
+                  setBeneficiary(option.id)
+                  setPlanIndex(0)
+                }}
                 aria-pressed={selected}
               >
                 <RadioIndicator checked={selected} />
@@ -232,10 +210,10 @@ export function Component() {
                 <div className="plans__carousel lg:hidden">
                   <div className="plans__carousel-viewport">
                     <div className="plans__carousel-fade plans__carousel-fade--left" aria-hidden />
-                    {currentPlan && (
+                    {filteredPlans[planIndex] && (
                       <PlanCard
-                        plan={currentPlan}
-                        onSelect={() => handleSelectPlan(currentPlan)}
+                        plan={filteredPlans[planIndex]}
+                        onSelect={() => handleSelectPlan(filteredPlans[planIndex])}
                       />
                     )}
                     <div className="plans__carousel-fade" aria-hidden />
@@ -245,7 +223,7 @@ export function Component() {
                     <button
                       type="button"
                       className="plans__pagination-btn"
-                      onClick={goToPrevPlan}
+                      onClick={() => setPlanIndex((i) => Math.max(0, i - 1))}
                       disabled={planIndex === 0}
                       aria-label="Plan anterior"
                     >
@@ -263,7 +241,7 @@ export function Component() {
                     <button
                       type="button"
                       className="plans__pagination-btn"
-                      onClick={goToNextPlan}
+                      onClick={() => setPlanIndex((i) => Math.min(totalPlans - 1, i + 1))}
                       disabled={planIndex === totalPlans - 1}
                       aria-label="Plan siguiente"
                     >

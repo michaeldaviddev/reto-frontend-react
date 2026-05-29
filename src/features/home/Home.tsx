@@ -6,20 +6,11 @@ import checkUrl from './assets/check.svg'
 import { Header } from '../../components/Header'
 import { useQuoteContext } from '../../stores/QuoteContext'
 import { fetchUserData } from './api/user'
-import { DOCUMENT_TYPES, type DocumentType, type HomeErrors } from './types'
+import { DOCUMENT_TYPES, type DocumentType, type HomeErrors, type HomeFormValues } from './types'
+import { CheckboxField } from './components/CheckboxField'
 import './Home.scss'
 
-function getFormValues(
-  documentType: DocumentType,
-  documentNumber: string,
-  phone: string,
-  privacyAccepted: boolean,
-  commercialAccepted: boolean,
-) {
-  return { documentType, documentNumber, phone, privacyAccepted, commercialAccepted }
-}
-
-function validate(values: ReturnType<typeof getFormValues>): HomeErrors {
+function validate(values: HomeFormValues): HomeErrors {
   const errors: HomeErrors = {}
 
   if (!values.documentNumber.trim()) {
@@ -51,7 +42,6 @@ export function Component() {
   const [privacyAccepted, setPrivacyAccepted] = useState(true)
   const [commercialAccepted, setCommercialAccepted] = useState(true)
   const [errors, setErrors] = useState<HomeErrors>({})
-  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -65,22 +55,16 @@ export function Component() {
     return () => { cancelled = true }
   }, [setUserData])
 
-  const values = getFormValues(
-    documentType,
-    documentNumber,
-    phone,
-    privacyAccepted,
-    commercialAccepted,
-  )
-
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const values: HomeFormValues = {
+      documentType, documentNumber, phone, privacyAccepted, commercialAccepted,
+    }
     const validationErrors = validate(values)
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length > 0) return
 
-    setLoading(true)
     setFormData(values)
     navigate('/plans')
   }
@@ -88,8 +72,6 @@ export function Component() {
   return (
     <div className="home min-h-svh w-full">
       <Header />
-
-      {loading && <div className="home__loading">Cargando...</div>}
 
       <main className="home__main">
         <div
@@ -170,7 +152,7 @@ export function Component() {
                   onChange={(e) => setDocumentNumber(e.target.value)}
                   aria-label="Número de documento"
                   aria-invalid={!!errors.documentNumber}
-                  aria-describedby={errors.documentNumber ? 'error-documentNumber' : undefined}
+                  aria-describedby={errors.documentNumber && 'error-documentNumber'}
                 />
               </div>
               {errors.documentNumber && (
@@ -194,7 +176,7 @@ export function Component() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? 'error-phone' : undefined}
+                aria-describedby={errors.phone && 'error-phone'}
               />
               {errors.phone && (
                 <p className="home__field-error" id="error-phone" role="alert">
@@ -204,44 +186,19 @@ export function Component() {
             </div>
 
             <div className="home__legal">
-              <label className={`home__checkbox-row${errors.privacyAccepted ? ' home__checkbox-row--error' : ''}`}>
-                <input
-                  type="checkbox"
-                  className="home__checkbox"
-                  checked={privacyAccepted}
-                  onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                  aria-invalid={!!errors.privacyAccepted}
-                  aria-describedby={errors.privacyAccepted ? 'error-privacyAccepted' : undefined}
-                />
-                <span className="home__checkbox-label">
-                  Acepto la Política de Privacidad
-                </span>
-              </label>
+              <CheckboxField
+                checked={privacyAccepted}
+                onChange={setPrivacyAccepted}
+                error={errors.privacyAccepted}
+                label="Acepto la Política de Privacidad"
+              />
 
-              <label className={`home__checkbox-row${errors.commercialAccepted ? ' home__checkbox-row--error' : ''}`}>
-                <input
-                  type="checkbox"
-                  className="home__checkbox"
-                  checked={commercialAccepted}
-                  onChange={(e) => setCommercialAccepted(e.target.checked)}
-                  aria-invalid={!!errors.commercialAccepted}
-                  aria-describedby={errors.commercialAccepted ? 'error-commercialAccepted' : undefined}
-                />
-                <span className="home__checkbox-label">
-                  Acepto la Política Comunicaciones Comerciales
-                </span>
-              </label>
-
-              {errors.privacyAccepted && (
-                <p className="home__field-error" id="error-privacyAccepted" role="alert">
-                  {errors.privacyAccepted}
-                </p>
-              )}
-              {errors.commercialAccepted && (
-                <p className="home__field-error" id="error-commercialAccepted" role="alert">
-                  {errors.commercialAccepted}
-                </p>
-              )}
+              <CheckboxField
+                checked={commercialAccepted}
+                onChange={setCommercialAccepted}
+                error={errors.commercialAccepted}
+                label="Acepto la Política Comunicaciones Comerciales"
+              />
 
               <button type="button" className="home__terms-link">
                 Aplican Términos y Condiciones.
