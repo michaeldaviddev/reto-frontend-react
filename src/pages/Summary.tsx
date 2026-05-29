@@ -1,15 +1,15 @@
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { Header } from '../components/Header'
 import { Stepper } from '../components/Stepper'
 import { BackLink } from '../components/BackLink'
+import { useFormContext } from '../context/FormContext'
 import './Summary.scss'
 
-const SUMMARY_DATA = {
-  personName: 'Rocio Miranda Díaz',
-  document: 'DNI: 444888888',
-  phone: 'Celular: 5130216147',
-  planName: 'Plan en Casa y Clínica',
-  planCost: 'Costo del Plan: $99 al mes',
-} as const
+function formatPrice(price: number): string {
+  const formatted = price % 1 === 0 ? `$${price}` : `$${price.toFixed(2)}`
+  return `${formatted} al mes`
+}
 
 function DetailGroup({
   title,
@@ -31,6 +31,21 @@ function DetailGroup({
 }
 
 export function Component() {
+  const navigate = useNavigate()
+  const { userData, formData, selectedPlan } = useFormContext()
+
+  useEffect(() => {
+    if (!selectedPlan) {
+      navigate('/', { replace: true })
+    }
+  }, [selectedPlan, navigate])
+
+  if (!selectedPlan) return null
+
+  const personName = userData
+    ? `${userData.name} ${userData.lastName}`.trim()
+    : ''
+
   return (
     <div className="summary w-full">
       <Header />
@@ -54,7 +69,7 @@ export function Component() {
                   aria-hidden
                 />
                 <p className="summary__card-person-name">
-                  {SUMMARY_DATA.personName}
+                  {personName}
                 </p>
               </div>
             </header>
@@ -63,12 +78,18 @@ export function Component() {
 
             <DetailGroup
               title="Responsable de pago"
-              lines={[SUMMARY_DATA.document, SUMMARY_DATA.phone]}
+              lines={[
+                `${formData.documentType}: ${formData.documentNumber}`,
+                `Celular: ${formData.phone}`,
+              ]}
             />
 
             <DetailGroup
               title="Plan elegido"
-              lines={[SUMMARY_DATA.planName, SUMMARY_DATA.planCost]}
+              lines={[
+                selectedPlan.name,
+                `Costo del Plan: ${formatPrice(selectedPlan.price)}`,
+              ]}
             />
           </article>
         </div>
