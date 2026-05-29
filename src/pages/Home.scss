@@ -293,7 +293,6 @@
   }
 }
 
-// Desktop (Figma 1360px layout)
 @media (min-width: 1024px) {
   .home__main {
     display: flex;
@@ -301,7 +300,6 @@
     gap: 0;
     max-width: 1360px;
     margin: 0 auto;
-    // padding: 0 0 80px;
     padding: 14px 120px;
   }
 
@@ -312,7 +310,6 @@
   .home__hero-image-wrap--desktop {
     display: block;
     flex: 1;
-    // width: 100%;
     max-width: 480px;
     height: 560px;
     margin: 32px 0 48px;
@@ -321,9 +318,7 @@
   }
 
   .home__content {
-    // flex: 1;
     padding: 32px 160px 0 128px;
-    // max-width: 760px;
     width: 640px;
   }
 
